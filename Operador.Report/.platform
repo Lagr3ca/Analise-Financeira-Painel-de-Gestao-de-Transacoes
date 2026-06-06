@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Operador"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "873d0df1-246e-4aea-8166-5690e2ffa915"
+  }
+}

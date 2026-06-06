@@ -1,0 +1,9 @@
+relationship 9b2c8a70-5860-4315-978c-fa1ae89362ef
+	joinOnDateBehavior: datePartOnly
+	fromColumn: dCalendário.Data
+	toColumn: LocalDateTable_47021d81-46de-41ea-bf89-01e9c6376f4d.Date
+
+relationship d1449a16-1788-d443-319d-cb96f81b2b76
+	fromColumn: fVendas.'Data da Venda'
+	toColumn: dCalendário.Data
+

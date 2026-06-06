@@ -1,0 +1,165 @@
+table fVendas
+	lineageTag: 9d3c4336-c612-479a-88f1-af3df304ae19
+
+	measure 'Valor total de transação' = SUM(fVendas[Preço da Operação])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 6cec5ac3-6bec-40e7-b98a-5cdbde818952
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure Porcentagem_Comissao =
+			
+			DIVIDE(SUM(fVendas[Valor da Comissão]), SUM(fVendas[Preço da Operação]), 0)
+		formatString: #,0.00%;-#,0.00%;#,0.00%
+		lineageTag: 68001a11-b019-4a1e-8fa4-f507ff7b5e10
+
+	measure 'Valor da Comissão1' = SUM(fVendas[Valor da Comissão])
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 3de07240-b855-40ba-8e1d-d896f3c581fb
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	measure 'Tempo médio' = SUM(fVendas[Minutos])
+		lineageTag: 8cffd37c-7c8f-48e4-a591-fdfde87c8abd
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Tempo médio em horas de atendimento' = SUM(fVendas[Horas])
+		lineageTag: 39fb76e0-b5f7-46fa-9ea5-a4cec5892de1
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Ano 2023'
+		lineageTag: ae8c89fe-6dd8-4a82-beeb-2e4fcc964b4e
+
+	measure 'Contagem de Trasações' = COUNT(fVendas[Empresa])
+		formatString: 0
+		lineageTag: 883eb1c9-b80f-4961-be3b-ac98772379c0
+
+	column 'Data da Venda'
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 93dc480f-54eb-482b-9ec2-971a85a9724f
+		summarizeBy: none
+		sourceColumn: Data da Venda
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'Nome do Operador'
+		dataType: string
+		lineageTag: 3544ffdf-9466-4d4e-9133-ac805012d62a
+		summarizeBy: none
+		sourceColumn: Nome do Operador
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Preço da Operação'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: e5369cf4-2d2e-4e33-a374-209d780b864c
+		summarizeBy: sum
+		sourceColumn: Preço da Operação
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column 'Valor da Comissão'
+		dataType: decimal
+		formatString: "R$"\ #,0.###############;-"R$"\ #,0.###############;"R$"\ #,0.###############
+		lineageTag: 89bf36bd-f9a1-4999-a9ad-6387b27af060
+		summarizeBy: sum
+		sourceColumn: Valor da Comissão
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"pt-BR"}
+
+	column '% da operação'
+		dataType: double
+		lineageTag: fb2e033a-36b9-48fe-9901-aa8fdcfc17ac
+		summarizeBy: sum
+		sourceColumn: % da operação
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Empresa
+		dataType: string
+		lineageTag: 74d3dfa1-d72b-493a-b691-c9088a9abe7f
+		summarizeBy: none
+		sourceColumn: Empresa
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tempo médio de atendimento'
+		dataType: decimal
+		formatString: 0
+		lineageTag: a2b2f646-84a2-404a-8cf3-23c09d275cd1
+		summarizeBy: sum
+		sourceColumn: Tempo médio de atendimento
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Tipo de Crédito'
+		dataType: string
+		lineageTag: 1c10ac80-06ff-4df5-b342-8813ee500e32
+		summarizeBy: none
+		sourceColumn: Tipo de Crédito
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Status do atendimento'
+		dataType: string
+		lineageTag: a98c8494-23c6-477c-8d4e-986bcfd7cb45
+		summarizeBy: none
+		sourceColumn: Status do atendimento
+
+		annotation SummarizationSetBy = Automatic
+
+	column Minutos
+		dataType: int64
+		formatString: 0
+		lineageTag: 81dc6480-e2b8-490d-a2c7-79978b463209
+		summarizeBy: sum
+		sourceColumn: Minutos
+
+		annotation SummarizationSetBy = Automatic
+
+	column Horas
+		dataType: double
+		lineageTag: 110345d9-313d-4675-bec4-2e5ea58f065a
+		summarizeBy: sum
+		sourceColumn: Horas
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fVendas = m
+		mode: import
+		source =
+				let
+				    Fonte = Excel.Workbook(File.Contents("C:\Users\Matheus\Desktop\Operador\Base\Excel.xlsx"), null, true),
+				    Planilha1_Sheet = Fonte{[Item="Planilha1",Kind="Sheet"]}[Data],
+				    #"Cabeçalhos Promovidos" = Table.PromoteHeaders(Planilha1_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo Alterado" = Table.TransformColumnTypes(#"Cabeçalhos Promovidos",{{"Data da Operação", type date}, {"Nome do Operador", type text}, {"Preço da Operação", type number}, {"Valor da Comissão", type number}, {"% da operação", type number}, {"Empresa", type text}, {"Tempo médio de atendimento", Int64.Type}, {"Tipo de Crédito", type text}, {"Status do atendimento", type text}}),
+				    #"Tipo Alterado1" = Table.TransformColumnTypes(#"Tipo Alterado",{{"Preço da Operação", Currency.Type}, {"Valor da Comissão", Currency.Type}, {"% da operação", Percentage.Type}}),
+				    #"Personalização Adicionada" = Table.AddColumn(#"Tipo Alterado1", "Minutos", each [Tempo médio de atendimento] / 60),
+				    #"Tipo Alterado2" = Table.TransformColumnTypes(#"Personalização Adicionada",{{"Tempo médio de atendimento", Int64.Type}}),
+				    #"Tipo Alterado3" = Table.TransformColumnTypes(#"Tipo Alterado2",{{"Tempo médio de atendimento", type number}}),
+				    #"Tipo Alterado4" = Table.TransformColumnTypes(#"Tipo Alterado3",{{"Tempo médio de atendimento", Currency.Type}, {"Minutos", Int64.Type}}),
+				    #"Personalização Adicionada1" = Table.AddColumn(#"Tipo Alterado4", "Horas", each [Minutos]/60),
+				    #"Tipo Alterado5" = Table.TransformColumnTypes(#"Personalização Adicionada1",{{"Horas", type number}}),
+				    #"Colunas Renomeadas" = Table.RenameColumns(#"Tipo Alterado5",{{"Data da Operação", "Data da Venda"}}),
+				    #"Linhas Filtradas" = Table.SelectRows(#"Colunas Renomeadas", each true)
+				in
+				    #"Linhas Filtradas"
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
